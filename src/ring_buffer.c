@@ -32,18 +32,19 @@ ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
 
 	pthread_mutex_lock(&ring->mutex);
 
-	while (ring->len + size > ring->cap) {
+	while (ring->len + size > ring->cap)
 		pthread_cond_wait(&ring->not_full, &ring->mutex);
-	}
 
 	size_t space_at_end = ring->cap - ring->write_pos;
+
 	if (size <= space_at_end) {
 		memcpy(ring->data + ring->write_pos, data, size);
 		ring->write_pos += size;
-		if (ring->write_pos == ring->cap) ring->write_pos = 0;
+		if (ring->write_pos == ring->cap)
+			ring->write_pos = 0;
 	} else {
 		memcpy(ring->data + ring->write_pos, data, space_at_end);
-		memcpy(ring->data, (char*)data + space_at_end, size - space_at_end);
+		memcpy(ring->data, (char *)data + space_at_end, size - space_at_end);
 		ring->write_pos = size - space_at_end;
 	}
 
@@ -74,6 +75,7 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 	size_t real_size = (ring->len < size) ? ring->len : size;
 
 	size_t data_at_end = ring->cap - ring->read_pos;
+
 	if (real_size <= data_at_end) {
 		memcpy(data, ring->data + ring->read_pos, real_size);
 		ring->read_pos += real_size;
@@ -81,7 +83,7 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 			ring->read_pos = 0;
 	} else {
 		memcpy(data, ring->data + ring->read_pos, data_at_end);
-		memcpy((char*)data + data_at_end, ring->data, real_size - data_at_end);
+		memcpy((char *)data + data_at_end, ring->data, real_size - data_at_end);
 		ring->read_pos = real_size - data_at_end;
 	}
 	ring->len -= real_size;
