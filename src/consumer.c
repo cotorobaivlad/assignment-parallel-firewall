@@ -14,7 +14,8 @@
 #define BATCH_SIZE 64
 #define LOG_LINE_SZ 256
 
-void* consumer_thread(void *ctx_void) {
+void* consumer_thread(void *ctx_void)
+{
 	so_consumer_ctx_t *ctx = (so_consumer_ctx_t *)ctx_void;
 
 	char *pkt_buffer = malloc(PKT_SZ * BATCH_SIZE);
@@ -62,9 +63,8 @@ void* consumer_thread(void *ctx_void) {
 		pthread_mutex_lock(ctx->write_mutex);
 
 		for (int i = 0; i < num_packets; i++) {
-			while (*ctx->next_write_ticket != start_ticket + i) {
+			while (*ctx->next_write_ticket != start_ticket + i)
 				pthread_cond_wait(ctx->write_cond, ctx->write_mutex);
-			}
 
 			write(ctx->out_fd, text_buffer + (i * LOG_LINE_SZ), text_lens[i]);
 

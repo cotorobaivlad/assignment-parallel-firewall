@@ -20,6 +20,7 @@ pthread_mutex_t MUTEX_LOG;
 void log_lock(bool lock, void *udata)
 {
 	pthread_mutex_t *LOCK = (pthread_mutex_t *) udata;
+
 	if (lock)
 		pthread_mutex_lock(LOCK);
 	else
@@ -67,9 +68,8 @@ int main(int argc, char **argv)
 	/* start publishing data */
 	publish_data(&ring_buffer, argv[1]);
 
-	for (int i = 0; i < threads; i++) {
+	for (int i = 0; i < threads; i++)
 		pthread_join(thread_ids[i], NULL);
-	}
 
 	free(thread_ids);
 	ring_buffer_destroy(&ring_buffer);
