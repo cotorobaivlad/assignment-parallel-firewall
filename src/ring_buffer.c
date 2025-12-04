@@ -4,11 +4,14 @@
 #include <stdlib.h>
 #include <pthread.h>
 
-int ring_buffer_init(so_ring_buffer_t *ring, size_t cap) {
-	if (!ring) return -1;
+int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
+{
+	if (!ring)
+		return -1;
 
 	ring->data = malloc(cap);
-	if (!ring->data) return -1;
+	if (!ring->data)
+		return -1;
 
 	ring->cap = cap;
 	ring->len = 0;
@@ -22,8 +25,10 @@ int ring_buffer_init(so_ring_buffer_t *ring, size_t cap) {
 	return 0;
 }
 
-ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size) {
-	if (!ring || !data || size == 0) return -1;
+ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
+{
+	if (!ring || !data || size == 0)
+		return -1;
 
 	pthread_mutex_lock(&ring->mutex);
 
@@ -50,8 +55,10 @@ ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size) {
 	return size;
 }
 
-ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size) {
-	if (!ring || !data) return -1;
+ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
+{
+	if (!ring || !data)
+		return -1;
 	pthread_mutex_lock(&ring->mutex);
 	while (ring->len < size) {
 		if (ring->stop_flag) {
@@ -70,7 +77,8 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size) {
 	if (real_size <= data_at_end) {
 		memcpy(data, ring->data + ring->read_pos, real_size);
 		ring->read_pos += real_size;
-		if (ring->read_pos == ring->cap) ring->read_pos = 0;
+		if (ring->read_pos == ring->cap)
+			ring->read_pos = 0;
 	} else {
 		memcpy(data, ring->data + ring->read_pos, data_at_end);
 		memcpy((char*)data + data_at_end, ring->data, real_size - data_at_end);
@@ -82,16 +90,20 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size) {
 	return real_size;
 }
 
-void ring_buffer_destroy(so_ring_buffer_t *ring) {
-	if (!ring) return;
+void ring_buffer_destroy(so_ring_buffer_t *ring)
+{
+	if (!ring)
+		return;
 	pthread_mutex_destroy(&ring->mutex);
 	pthread_cond_destroy(&ring->not_empty);
 	pthread_cond_destroy(&ring->not_full);
 	free(ring->data);
 }
 
-void ring_buffer_stop(so_ring_buffer_t *ring) {
-	if (!ring) return;
+void ring_buffer_stop(so_ring_buffer_t *ring)
+{
+	if (!ring)
+		return;
 	pthread_mutex_lock(&ring->mutex);
 	ring->stop_flag = 1;
 	pthread_cond_broadcast(&ring->not_empty);
