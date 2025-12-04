@@ -19,22 +19,22 @@ pthread_mutex_t MUTEX_LOG;
 
 void log_lock(bool lock, void *udata)
 {
-    pthread_mutex_t *LOCK = (pthread_mutex_t *) udata;
-    if (lock)
-        pthread_mutex_lock(LOCK);
-    else
-        pthread_mutex_unlock(LOCK);
+	pthread_mutex_t *LOCK = (pthread_mutex_t *) udata;
+	if (lock)
+		pthread_mutex_lock(LOCK);
+	else
+		pthread_mutex_unlock(LOCK);
 }
 
 void __attribute__((constructor)) init()
 {
-    pthread_mutex_init(&MUTEX_LOG, NULL);
-    log_set_lock(log_lock, &MUTEX_LOG);
+	pthread_mutex_init(&MUTEX_LOG, NULL);
+	log_set_lock(log_lock, &MUTEX_LOG);
 }
 
 void __attribute__((destructor)) dest()
 {
-    pthread_mutex_destroy(&MUTEX_LOG);
+	pthread_mutex_destroy(&MUTEX_LOG);
 }
 
 int main(int argc, char **argv)
@@ -61,18 +61,18 @@ int main(int argc, char **argv)
 	thread_ids = calloc(num_consumers, sizeof(pthread_t));
 	DIE(thread_ids == NULL, "calloc pthread_t");
 
-    /* create consumer threads */
-    threads = create_consumers(thread_ids, num_consumers, &ring_buffer, argv[2]);
+	/* create consumer threads */
+	threads = create_consumers(thread_ids, num_consumers, &ring_buffer, argv[2]);
 
-    /* start publishing data */
-    publish_data(&ring_buffer, argv[1]);
+	/* start publishing data */
+	publish_data(&ring_buffer, argv[1]);
 
-    for (int i = 0; i < threads; i++) {
-        pthread_join(thread_ids[i], NULL);
-    }
+	for (int i = 0; i < threads; i++) {
+		pthread_join(thread_ids[i], NULL);
+	}
 
-    free(thread_ids);
-    ring_buffer_destroy(&ring_buffer);
+	free(thread_ids);
+	ring_buffer_destroy(&ring_buffer);
 
-    return 0;
+	return 0;
 }

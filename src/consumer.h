@@ -9,15 +9,15 @@
 typedef struct so_consumer_ctx_t {
 	struct so_ring_buffer_t *producer_rb;
 
-    /* TODO: add synchronization primitives for timestamp ordering */
-    pthread_mutex_t *fetch_mutex;
-    unsigned long *ticket_counter;
+	/* TODO: add synchronization primitives for timestamp ordering */
+	pthread_mutex_t *fetch_mutex;
+	unsigned long *ticket_counter;
 
-    pthread_mutex_t *write_mutex;
-    pthread_cond_t *write_cond;
-    unsigned long *next_write_ticket;
-    
-    int out_fd;
+	pthread_mutex_t *write_mutex;
+	pthread_cond_t *write_cond;
+	unsigned long *next_write_ticket;
+
+	int out_fd;
 } so_consumer_ctx_t;
 
 int create_consumers(pthread_t *tids,

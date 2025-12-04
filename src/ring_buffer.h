@@ -7,17 +7,17 @@
 #include <pthread.h>
 
 typedef struct so_ring_buffer_t {
-    char *data;
-    size_t read_pos;
-    size_t write_pos;
-    size_t len;
-    size_t cap;
-    
+	char *data;
+	size_t read_pos;
+	size_t write_pos;
+	size_t len;
+	size_t cap;
+
 	/* TODO: Add syncronization primitives */
-    pthread_mutex_t mutex;
-    pthread_cond_t not_empty;
-    pthread_cond_t not_full;
-    int stop_flag;
+	pthread_mutex_t mutex;
+	pthread_cond_t not_empty;
+	pthread_cond_t not_full;
+	int stop_flag;
 } so_ring_buffer_t;
 
 int ring_buffer_init(so_ring_buffer_t *rb, size_t cap);
