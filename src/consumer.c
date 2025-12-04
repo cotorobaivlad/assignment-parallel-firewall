@@ -14,7 +14,7 @@
 #define BATCH_SIZE 64
 #define LOG_LINE_SZ 256
 
-void* consumer_thread(void *ctx_void)
+void *consumer_thread(void *ctx_void)
 {
 	so_consumer_ctx_t *ctx = (so_consumer_ctx_t *)ctx_void;
 
